@@ -31,7 +31,7 @@ __all__ = ["WORKSPACE_STYLE", "SidebarTabs", "ToolBox"]
 class SidebarTabs(QWidget):
     """Left navigation and stacked content, preserving the old tab API."""
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, version_text="v1.3 · 64 位"):
         super().__init__(parent)
 
         self.pages = QStackedWidget()
@@ -55,7 +55,7 @@ class SidebarTabs(QWidget):
         brand_sub.setObjectName("brandSub")
         section = QLabel("工作区")
         section.setObjectName("sectionLabel")
-        version = QLabel("v1.3 · 64 位")
+        version = QLabel(version_text)
         version.setObjectName("brandSub")
         self.version_label = version
 
@@ -171,23 +171,23 @@ class SidebarTabs(QWidget):
 class ToolBox(QMainWindow):
     """工具箱主窗口：只负责外壳，页面由 main._load_panels() 装配。"""
 
-    def __init__(self):
+    def __init__(self, version_text="v1.3 · 64 位"):
         super().__init__()
         self.setWindowTitle("柒悁工具箱")
         self.setGeometry(100, 40, 1240, 980)
         self.setMinimumSize(1080, 720)
         self.setStyleSheet(WORKSPACE_STYLE)
         self.tab_widget = None
-        self._build_ui()
+        self._build_ui(version_text)
 
-    def _build_ui(self):
+    def _build_ui(self, version_text="v1.3 · 64 位"):
         central = QWidget()
         self.setCentralWidget(central)
         main_layout = QVBoxLayout(central)
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        self.tab_widget = SidebarTabs()
+        self.tab_widget = SidebarTabs(version_text=version_text)
         main_layout.addWidget(self.tab_widget)
 
     def apply_icons(self):

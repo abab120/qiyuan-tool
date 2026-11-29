@@ -144,6 +144,11 @@ def _load_legacy():
     updater = _load_code_module("updater", "updater.pyc")
     jihao = _load_code_module("jihao_panel", "jihao_panel.pyc")
     legacy = _load_code_module("qiyuan_legacy_main", "legacy_main.pyc")
+    # 这两个旧模块各自硬编码了 CURRENT_VERSION = "1.3.1"：legacy 用它画「关于」页的
+    # 当前版本行，updater 用它和远端 tag 比大小。不改就会一直在界面上显示 1.3.1，
+    # 而且永远认为自己是旧版、反复提示更新。
+    for module in (legacy, updater):
+        module.CURRENT_VERSION = CURRENT_VERSION
     return legacy, updater, jihao.JihaoPanel
 
 
@@ -253,10 +258,33 @@ def _init_updater(window):
     window._updater = updater.Updater(window)
     about = AboutPanel(window._updater, window)
     window.about_panel = about
+    _prepend_changelog(about)
     try:
         window._updater.check()
     except Exception:
         log_exception(*sys.exc_info(), where="updater-check")
+
+
+CHANGELOG_ENTRY = (
+    "v1.3.2\n"
+    "• 修复点小球点击后未响应（paintEvent 里 QRect 传给 QPainterPath.addRoundedRect 抛 TypeError）\n"
+    "• 移除旧的自动点击 / 进程管理 / 压缩包工具 / 局域网传输 / EXE 打包五个页面\n"
+    "• 新增「极域助手」页，内置 JiYuTrainer 1.7.6，释放到工具箱旁边的 JiYuTrainer 目录\n"
+    "• 全部页面改为可滚动容器，修复 AI 助手 / 极域助手分组框重叠与底部按钮被裁\n"
+    "• 统一页内标题字号与输入框宽度，版本号改为按 CURRENT_VERSION 显示\n\n"
+)
+
+
+def _prepend_changelog(about):
+    """「关于」页的更新日志是旧模块里写死的，这里在最前面补一条本版说明。"""
+    try:
+        for editor in about.findChildren(QTextEdit):
+            text = editor.toPlainText()
+            if "v1.3.2" not in text:
+                editor.setPlainText(CHANGELOG_ENTRY + text)
+            break
+    except Exception:
+        log_exception(*sys.exc_info(), where="changelog")
 
 
 def _tune_page(page):
@@ -492,7 +520,7 @@ def main():
     if icon_path.is_file():
         app.setWindowIcon(QIcon(str(icon_path)))
 
-    window = tool.ToolBox()
+    window = tool.ToolBox(version_text=f"v{CURRENT_VERSION} · 64 位")
     window.setWindowTitle("柒悁工具箱")
     window.setStyleSheet(tool.WORKSPACE_STYLE + legacy.APP_STYLE + PAGE_STYLE)
 

@@ -1,0 +1,4 @@
+﻿_publish_after_auth.ps1
+after_auth.ps1
+device_code.txt
+token.txt
