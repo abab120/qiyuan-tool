@@ -2,3 +2,12 @@
 after_auth.ps1
 device_code.txt
 token.txt
+_index_remote.html
+_probe.py
+fix_index.py
+make_shot.py
+shot_print.png
+shot_screen.png
+shot_site.ps1
+Toolbox-v1.3.2.zip
+toolbox*.png
